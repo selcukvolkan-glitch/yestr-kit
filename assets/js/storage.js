@@ -29,8 +29,21 @@ const blank = () => ({ info: {}, olcek: 'B', tip: 1, durum: 'Y', hedef: 2, a: 0,
 let S = blank();                    // aktif proje
 let P = { cur: 'p1', list: {} };    // tüm projeler
 
+// Yedek hatırlatması için: mt = son değişiklik zamanı, bk = son yedek zamanı (ISO).
+// BASE, proje açıldığındaki hâli tutar; yalnızca gerçek bir değişiklik mt'yi günceller.
+const BASE = {};
+const snapOf = p => JSON.stringify(Object.assign({}, p, { mt: 0, bk: 0, id: 0 }));
+const markBase = p => { if (p && p.id) BASE[p.id] = snapOf(p); };
 function save() {
-  try { P.list[P.cur] = S; localStorage.setItem(STORE_KEY, JSON.stringify(P)); } catch (e) {}
+  try {
+    P.list[P.cur] = S;
+    if (S.id) {
+      const s = snapOf(S);
+      if (BASE[S.id] !== undefined && BASE[S.id] !== s) S.mt = new Date().toISOString();
+      BASE[S.id] = s;
+    }
+    localStorage.setItem(STORE_KEY, JSON.stringify(P));
+  } catch (e) {}
 }
 
 function load() {
@@ -46,6 +59,7 @@ function load() {
   S = Object.assign(blank(), P.list[P.cur]);
   P.list[P.cur] = S;
   S.id = P.cur;
+  markBase(S);
 }
 
 // ---- IndexedDB

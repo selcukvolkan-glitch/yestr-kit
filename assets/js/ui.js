@@ -510,6 +510,7 @@ function update() {
   $('#infoSum').textContent = [S.info.proje || 'Adsız proje', D.scale === 'Y' ? 'Yerleşme' : TIPS[S.tip], S.durum === 'Y' ? 'Yeni' : 'Mevcut', 'Hedef: ' + GRADES[g]].join(' · ');
   $('#mini').innerHTML = `<div class="score">${f2(R.total)}</div><span class="badge">${gradeTxt}</span><span class="note">Hedef: ${GRADES[g]} · ${D.th[g]}</span>`;
   save();
+  if (typeof drawBk === 'function') drawBk(); // yedek kartı (backup.js)
   fitSide();
 }
 
@@ -578,27 +579,12 @@ $('#dur').onchange = e => { S.durum = e.target.value; renderMods(); update(); };
 $('#hdf').onchange = e => { S.hedef = +e.target.value; update(); };
 $('#ols').onchange = e => { S.olcek = e.target.value; S.tip = S.olcek === 'Y' ? 0 : 1; init(); };
 
-// ---- JSON dışa / içe aktarma (kanıt dosyaları dahil değildir)
-$('#ex').onclick = () => { $('#js').value = JSON.stringify(S); $('#jm').textContent = 'Proje verisi kutuya yazıldı.'; };
-$('#exf').onclick = () => {
-  downloadBlob(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), `YeS-TR_${safeName(S.info.proje)}.json`);
-};
-$('#im').onclick = () => {
-  try {
-    const data = JSON.parse($('#js').value);
-    delete data.img; delete data.f; // dosyalar başka cihazda yoktur
-    S = Object.assign(blank(), data);
-    S.id = P.cur; P.list[P.cur] = S;
-    init();
-    $('#jm').textContent = 'İçe aktarıldı.';
-  } catch (e) { $('#jm').textContent = 'Geçersiz JSON: veri okunamadı.'; }
-};
-
 // ---- Proje yönetimi (proje seçimi ve yeni proje açılış sayfasındadır)
-function go(id) { save(); P.cur = id; S = Object.assign(blank(), P.list[id]); P.list[id] = S; S.id = id; init(); }
+// Yedekleme ve geri yükleme: backup.js
+function go(id) { save(); P.cur = id; S = Object.assign(blank(), P.list[id]); P.list[id] = S; S.id = id; markBase(S); init(); }
 $('#pd').onclick = () => {
   const id = 'p' + Date.now(), c = JSON.parse(JSON.stringify(S));
-  c.img = {}; c.f = {}; delete c.done; c.info.proje = (c.info.proje || 'Proje') + ' (kopya)';
+  c.img = {}; c.f = {}; delete c.done; delete c.bk; delete c.mt; c.info.proje = (c.info.proje || 'Proje') + ' (kopya)';
   // Dosyalar kopyalanmaz: tablo dosya sütunları (ör. yetki belgeleri) boşaltılır
   for (const id in c.t || {}) if (CRIT_TABLES[id]) (c.t[id] || []).forEach(r => fileColsOf(id).forEach(k => delete r[k]));
   P.list[id] = c; go(id);
@@ -807,7 +793,8 @@ function drawStart(edit, mode = 'full') {
   }
 
   if (!edit) drawProjectList();
-  $('#saved').hidden = edit || mode === 'yeni' || (mode === 'full' && !Object.keys(P.list).some(k => isUsed(P.list[k])));
+  // Proje yokken de liste kartı görünür: yeni bilgisayarda "Yedekten geri yükle" buradan yapılır
+  $('#saved').hidden = edit || mode === 'yeni';
   if (mode === 'liste' && !edit) {
     $('.intro h2').textContent = 'Projeler';
     $('.intro p').innerHTML = 'Devam eden, biten ve silinen projeleriniz. Açmak için projeye tıklayın. · <a href="#yeni">+ Yeni proje oluştur</a>';
@@ -843,7 +830,7 @@ function drawProjectList() {
     }
     const meta = [p.info.kurum, kind, p.durum === 'Y' ? 'Yeni' : 'Mevcut', p.done ? 'Bitiş: ' + trDate(p.done) : trDate(p.info.tarih)].filter(Boolean).join(' · ');
     return `<button class="pl ${p.done ? 'fin' : ''}" data-p="${k}">
-      <span class="pn">${name}<span>${esc(meta)}</span></span>
+      <span class="pn">${name}<span>${esc(meta)}</span>${typeof bkTag === 'function' ? bkTag(p) : ''}</span>
       <span class="pg"><b>${f2(R.total)}</b>${R.grade < 0 ? 'Derece yok' : GRADES[R.grade]}</span>
     </button>`;
   }).join('') || `<div class="note" style="padding:10px 2px">${{
@@ -852,6 +839,7 @@ function drawProjectList() {
     x: `Silinen proje yok. Silinen projeler burada ${KEEP_DAYS} gün bekler, sonra kalıcı olarak kaldırılır.`
   }[PTAB]}</div>`;
   setScale(cur);
+  if (typeof drawBkWarn === 'function') drawBkWarn();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-pt]');

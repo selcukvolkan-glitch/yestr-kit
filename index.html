@@ -6,7 +6,7 @@
 <title>YeS-TR Değerlendirme Kiti · Novera</title>
 <meta name="description" content="YeS-TR (Yeşil Sertifika) bina ve yerleşme ölçeği ön değerlendirme, skorlama, kanıt takibi ve rapor aracı.">
 <!-- Önbellek: her yayında ?v= değeri artırılır, tarayıcı eski dosyaları yeni sayfayla karıştırmaz -->
-<link rel="stylesheet" href="assets/css/style.css?v=20261123-67">
+<link rel="stylesheet" href="assets/css/style.css?v=20261225-68">
 </head>
 <body>
 <div id="app">
@@ -51,7 +51,15 @@
           <button type="button" data-pt="d">Biten Projeler <span id="pt_d"></span></button>
           <button type="button" data-pt="x">Silinen Projeler <span id="pt_x"></span></button>
         </div>
+        <div id="bkw" class="bkw"></div>
         <div id="plist"></div>
+        <div class="bkbar">
+          <button type="button" id="bka">Tüm projeleri yedekle</button>
+          <button type="button" id="bkr">Yedekten geri yükle</button>
+          <input type="file" id="bkf" accept=".zip,.json" hidden>
+        </div>
+        <div id="bkp" hidden></div>
+        <div id="bkn" class="note" style="margin-top:6px">Yedek, proje bilgilerini ve tüm kanıt dosyalarını içeren tek bir .zip dosyasıdır. Geri yüklenen yedek her zaman yeni proje olarak eklenir; mevcut projeler değişmez.</div>
       </div>
     </div>
   </section>
@@ -68,12 +76,6 @@
       <div id="tiles" class="tiles"></div>
       <div id="mods"></div>
 
-      <details class="card">
-        <summary>Dışa / içe aktar (JSON)</summary>
-        <textarea id="js" style="margin-top:8px"></textarea>
-        <div class="ctl" style="margin-top:6px"><button id="ex">Dışa aktar</button><button id="exf">Dosya olarak indir</button><button id="im">İçe aktar</button></div>
-        <div class="note" id="jm" style="margin-top:6px">Veriler bu cihazda, bu tarayıcıda otomatik saklanır. Başka cihaza taşımak veya yedeklemek için dışa aktarın. JSON yalnızca proje verisini içerir; kanıt dosyaları için zip paketini kullanın.</div>
-      </details>
     </main>
 
     <aside class="side">
@@ -102,6 +104,12 @@
         <button id="rz" class="rp alt">Rapor + Kanıt Dosyaları (.zip)</button>
         <div id="rm" class="note" style="margin-top:6px">Rapor; skorları, notları ve Ekler bölümünde yüklenen kanıt belgelerini (görseller ve PDF sayfaları) içerir. Zip paketi ayrıca tüm orijinal dosyaları ek numaralarıyla içerir.</div>
       </div>
+      <!-- Yedek kartı (backup.js): proje verisi + kanıt dosyaları tek .zip, programa geri yüklenebilir -->
+      <div class="card bkc" id="bkc">
+        <div class="bks"><span>Son yedek</span><span id="bkst"></span></div>
+        <button id="bkb" class="rp alt">Projeyi yedekle (.zip)</button>
+        <div id="bkm" class="note" style="margin-top:6px"></div>
+      </div>
       <div class="card endc">
         <div class="endr">
           <button id="pend" class="endb">Projeyi Sonlandır</button>
@@ -128,17 +136,18 @@
     <iframe id="pdff" title="Değerlendirme kılavuzu"></iframe>
   </div>
 </div>
-<script src="assets/js/data.js?v=20261123-67"></script>
-<script src="assets/js/guide.js?v=20261123-67"></script>
-<script src="assets/js/guide-y.js?v=20261123-67"></script>
-<script src="assets/js/engine.js?v=20261123-67"></script>
-<script src="assets/js/storage.js?v=20261123-67"></script>
-<script src="assets/js/charts.js?v=20261123-67"></script>
-<script src="assets/js/report.js?v=20261123-67"></script>
-<script src="assets/js/orgchart.js?v=20261123-67"></script>
-<script src="assets/js/harita.js?v=20261123-67"></script>
-<script src="assets/js/ui.js?v=20261123-67"></script>
-<script src="assets/js/repinfo.js?v=20261123-67"></script>
+<script src="assets/js/data.js?v=20261225-68"></script>
+<script src="assets/js/guide.js?v=20261225-68"></script>
+<script src="assets/js/guide-y.js?v=20261225-68"></script>
+<script src="assets/js/engine.js?v=20261225-68"></script>
+<script src="assets/js/storage.js?v=20261225-68"></script>
+<script src="assets/js/charts.js?v=20261225-68"></script>
+<script src="assets/js/report.js?v=20261225-68"></script>
+<script src="assets/js/orgchart.js?v=20261225-68"></script>
+<script src="assets/js/harita.js?v=20261225-68"></script>
+<script src="assets/js/ui.js?v=20261225-68"></script>
+<script src="assets/js/backup.js?v=20261225-68"></script>
+<script src="assets/js/repinfo.js?v=20261225-68"></script>
 <script>load(); purgeDeleted(); route();</script>
 </body>
 </html>

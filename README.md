@@ -45,4 +45,4 @@ Derleme adımı yoktur; düz HTML/CSS/JS'dir. `index.html` doğrudan tarayıcıd
 
 ## Veri
 
-Tüm proje verileri ve kanıt dosyaları kullanıcının tarayıcısında saklanır; sunucuya gönderilmez. Proje verisi JSON ile dışa/içe aktarılabilir; kanıt dosyaları zip paketiyle teslim edilir.
+Tüm proje verileri ve kanıt dosyaları kullanıcının tarayıcısında saklanır; sunucuya gönderilmez. “Projeyi yedekle” proje verisini ve kanıt dosyalarını tek .zip dosyasına yazar; bu yedek “Yedekten geri yükle” ile aynı ya da başka bir tarayıcıda yeni proje olarak açılır. Rapor + Kanıt Dosyaları zip’i ise inceleme paketidir.
